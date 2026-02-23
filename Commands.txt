@@ -1,0 +1,9 @@
+1. cd backend
+
+2. python -m uvicorn app.main:app --reload
+
+3. cd frontend
+
+4. npm install
+
+5. npm run dev
