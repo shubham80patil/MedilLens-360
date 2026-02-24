@@ -48,3 +48,4 @@ class Prescription(SQLModel, table=True):
     extracted_medicines: str = Field(default="[]")  # JSON string
     raw_text: Optional[str] = None
     image_path: Optional[str] = None
+    risk_data: Optional[str] = Field(default=None)  # JSON string – persisted analysis results

@@ -250,6 +250,7 @@ def get_prescriptions(
             "upload_date": p.upload_date,
             "medicines": json.loads(p.extracted_medicines) if p.extracted_medicines else [],
             "image_url": p.image_path,
+            "risk_data": json.loads(p.risk_data) if p.risk_data else None,
         }
         for p in prescriptions
     ]
@@ -328,6 +329,53 @@ def delete_prescription(
     session.delete(prescription)
     session.commit()
     return {"message": "Prescription deleted successfully"}
+
+# ─── Prescription Analysis Storage ────────────────────────────────────────────────────────
+class AnalysisPayload(BaseModel):
+    medicines: list = []
+    risk_analysis: Optional[dict] = None
+    schedule: list = []
+
+@app.post("/prescriptions/{prescription_id}/analysis")
+def save_prescription_analysis(
+    prescription_id: int,
+    payload: AnalysisPayload,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Persist analysis results (medicines + risk) for a prescription."""
+    prescription = session.get(Prescription, prescription_id)
+    if not prescription:
+        raise HTTPException(status_code=404, detail="Prescription not found")
+    if prescription.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    prescription.risk_data = json.dumps({
+        "medicines": payload.medicines,
+        "risk_analysis": payload.risk_analysis,
+        "schedule": payload.schedule,
+    })
+    session.add(prescription)
+    session.commit()
+    return {"message": "Analysis saved"}
+
+@app.get("/prescriptions/{prescription_id}/analysis")
+def get_prescription_analysis(
+    prescription_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Get the stored analysis results for a prescription."""
+    prescription = session.get(Prescription, prescription_id)
+    if not prescription:
+        raise HTTPException(status_code=404, detail="Prescription not found")
+    if prescription.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    if not prescription.risk_data:
+        return {"medicines": [], "risk_analysis": None, "schedule": []}
+
+    return json.loads(prescription.risk_data)
 
 # ─── Risk Analysis ────────────────────────────────────────────────────────────
 @app.post("/analyze_risks")
