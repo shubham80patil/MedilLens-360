@@ -33,8 +33,10 @@ export default function DashboardLayout({
     }
 
     return (
-        <div className="flex min-h-screen bg-background text-foreground font-sans">
-            <Sidebar />
+        <div className="flex h-screen overflow-hidden bg-background text-foreground font-sans">
+            <div className="sticky top-0 h-screen shrink-0">
+                <Sidebar />
+            </div>
             <main className="flex-1 overflow-y-auto bg-background/50">
                 <div className="container mx-auto p-8 max-w-7xl">
                     {children}

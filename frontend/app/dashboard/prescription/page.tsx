@@ -153,6 +153,23 @@ export default function PrescriptionPage() {
                     const riskResult = await riskResponse.json();
                     setRiskData(riskResult);
                     sessionStorage.setItem(STORAGE_KEY_RISK, JSON.stringify(riskResult));
+
+                    // Persist analysis to backend so Overview page can display it anytime
+                    if (data.id) {
+                        try {
+                            await fetch(`${API}/prescriptions/${data.id}/analysis`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+                                body: JSON.stringify({
+                                    medicines: data.medicines,
+                                    risk_analysis: riskResult.risk_analysis ?? null,
+                                    schedule: riskResult.schedule ?? [],
+                                }),
+                            });
+                        } catch (saveError) {
+                            console.warn("Failed to persist analysis results:", saveError);
+                        }
+                    }
                 }
             }
         } catch (err: any) {
