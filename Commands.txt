@@ -7,3 +7,11 @@
 4. npm install
 
 5. npm run dev 
+
+
+
+Github
+
+# git add .
+# git commit -m "msg"
+# git push origin main

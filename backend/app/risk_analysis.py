@@ -3,77 +3,17 @@ Risk Analysis Engine for MediLens-360
 Checks medicines against patient profile for potential risks.
 """
 
-# Drug-allergy association database.
-# Keys are allergy names as a patient might enter them (including both
-# generic drug names AND class names).  Values are medicines that share
-# cross-reactivity or contain the allergen and should therefore be flagged.
-ALLERGY_DRUG_MAP = {
-    # Penicillin class — cross-reactive drugs
-    "penicillin":    ["amoxicillin", "ampicillin", "penicillin", "augmentin",
-                      "clavulanate", "co-amoxiclav", "piperacillin", "flucloxacillin"],
-    # Amoxicillin (patient may enter this directly instead of "penicillin")
-    "amoxicillin":   ["amoxicillin", "augmentin", "co-amoxiclav", "ampicillin",
-                      "clavulanate", "penicillin"],
-    # Augmentin allergy
-    "augmentin":     ["augmentin", "amoxicillin", "co-amoxiclav", "clavulanate"],
-    # Ampicillin allergy
-    "ampicillin":    ["ampicillin", "amoxicillin", "augmentin", "penicillin"],
-    # Cephalosporins (partial cross-reactivity with penicillins)
-    "cephalosporin": ["cephalexin", "cefuroxime", "cefidinir", "ceftriaxone",
-                      "cefixime", "cefpodoxime"],
-    # Sulfa / sulfonamide class
-    "sulfa":         ["sulfamethoxazole", "trimethoprim", "bactrim", "septra",
-                      "sulfadiazine"],
-    "sulfa drugs":   ["sulfamethoxazole", "trimethoprim", "bactrim", "septra",
-                      "sulfadiazine"],
-    "sulfamethoxazole": ["sulfamethoxazole", "bactrim", "septra"],
-    # NSAIDs
-    "aspirin":       ["aspirin", "acetylsalicylic acid", "disprin", "ecosprin"],
-    "ibuprofen":     ["ibuprofen", "advil", "motrin", "brufen", "nurofen"],
-    "naproxen":      ["naproxen", "naprosyn", "aleve"],
-    "diclofenac":    ["diclofenac", "voltaren", "voveran"],
-    # Opioids
-    "codeine":       ["codeine", "co-codamol", "tylenol 3"],
-    "morphine":      ["morphine", "ms contin", "oramorph"],
-    # Tetracyclines
-    "tetracycline":  ["tetracycline", "doxycycline", "minocycline"],
-    "doxycycline":   ["doxycycline", "tetracycline", "minocycline"],
-    # Macrolides
-    "erythromycin":  ["erythromycin", "azithromycin", "clarithromycin"],
-    "azithromycin":  ["azithromycin", "erythromycin", "clarithromycin"],
-    # Fluoroquinolones
-    "ciprofloxacin": ["ciprofloxacin", "levofloxacin", "moxifloxacin", "ofloxacin"],
-    # Statins
-    "statins":       ["atorvastatin", "rosuvastatin", "simvastatin", "lovastatin"],
-    # Metronidazole
-    "metronidazole": ["metronidazole", "flagyl", "tinidazole"],
-}
+import json
+from pathlib import Path
 
-# Drugs that affect blood sugar - relevant for diabetics
-BLOOD_SUGAR_AFFECTING_DRUGS = {
-    "increase_sugar": ["prednisone", "prednisolone", "dexamethasone", "metformin", "hydrocortisone"],
-    "decrease_sugar": ["insulin", "glipizide", "glyburide", "metformin", "glimepiride"],
-}
+# Load drug data from external JSON file
+_DATA_FILE = Path(__file__).parent / "drug_data.json"
+with open(_DATA_FILE, "r", encoding="utf-8") as f:
+    _drug_data = json.load(f)
 
-# Drugs to be cautious with in certain conditions
-CONDITION_DRUG_WARNINGS = {
-    "diabetes": {
-        "warning_drugs": ["prednisone", "prednisolone", "dexamethasone"],
-        "message": "This medicine may affect blood sugar levels. Monitor glucose closely."
-    },
-    "hypertension": {
-        "warning_drugs": ["ibuprofen", "naproxen", "aspirin", "pseudoephedrine", "phenylephrine"],
-        "message": "This medicine may increase blood pressure. Use with caution."
-    },
-    "kidney disease": {
-        "warning_drugs": ["ibuprofen", "naproxen", "aspirin", "metformin", "lisinopril"],
-        "message": "This medicine requires kidney function monitoring."
-    },
-    "heart disease": {
-        "warning_drugs": ["ibuprofen", "naproxen", "pseudoephedrine"],
-        "message": "This medicine may affect heart function. Consult your doctor."
-    },
-}
+ALLERGY_DRUG_MAP = _drug_data["ALLERGY_DRUG_MAP"]
+BLOOD_SUGAR_AFFECTING_DRUGS = _drug_data["BLOOD_SUGAR_AFFECTING_DRUGS"]
+CONDITION_DRUG_WARNINGS = _drug_data["CONDITION_DRUG_WARNINGS"]
 
 
 def analyze_risks(medicines: list, patient_profile: dict) -> dict:

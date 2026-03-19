@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { getAuthHeaders } from "@/lib/auth";
 import { API } from "@/lib/api";
 import ReactMarkdown from "react-markdown";
+import jsPDF from "jspdf";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -26,6 +27,193 @@ type MedicalReport = {
     summary?: string;
     upload_date: string;
 };
+
+// ─── Helper: Generate Summary PDF ────────────────────────────────────────────
+
+/**
+ * Strip emoji, symbols, and other non-Latin Unicode characters that
+ * jsPDF's built-in Helvetica font cannot render (they produce garbled
+ * `& p&& &D&i&...` output). Keeps basic ASCII + Latin-1 Supplement.
+ */
+function cleanText(text: string): string {
+    return text
+        // Remove emoji & pictographs (covers most common emoji ranges)
+        .replace(/[\u{1F600}-\u{1F64F}]/gu, "")   // Emoticons
+        .replace(/[\u{1F300}-\u{1F5FF}]/gu, "")   // Misc Symbols & Pictographs
+        .replace(/[\u{1F680}-\u{1F6FF}]/gu, "")   // Transport & Map
+        .replace(/[\u{1F900}-\u{1F9FF}]/gu, "")   // Supplemental Symbols
+        .replace(/[\u{1FA00}-\u{1FA6F}]/gu, "")   // Chess Symbols
+        .replace(/[\u{1FA70}-\u{1FAFF}]/gu, "")   // Symbols Extended-A
+        .replace(/[\u{2600}-\u{26FF}]/gu, "")      // Misc Symbols (☀, ⚠, etc.)
+        .replace(/[\u{2700}-\u{27BF}]/gu, "")      // Dingbats (✅, ✔, etc.)
+        .replace(/[\u{FE00}-\u{FE0F}]/gu, "")      // Variation Selectors
+        .replace(/[\u{200D}]/gu, "")                // Zero-width joiner
+        .replace(/[\u{20E3}]/gu, "")                // Combining enclosing keycap
+        .replace(/[\u{E0020}-\u{E007F}]/gu, "")   // Tags
+        .replace(/\s{2,}/g, " ")                    // Collapse extra whitespace
+        .trim();
+}
+
+function generateSummaryPDF(report: MedicalReport) {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const contentWidth = pageWidth - margin * 2;
+    let y = 20;
+
+    const checkPageBreak = (needed: number) => {
+        if (y + needed > doc.internal.pageSize.getHeight() - 20) {
+            doc.addPage();
+            y = 20;
+        }
+    };
+
+    // ── Title ──
+    doc.setFontSize(22);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(30, 58, 138); // Dark blue
+    doc.text(cleanText(report.report_name), margin, y);
+    y += 10;
+
+    // ── Accent line ──
+    doc.setDrawColor(59, 130, 246);
+    doc.setLineWidth(0.8);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 10;
+
+    // ── Meta info ──
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(100, 100, 100);
+
+    const uploadDate = new Date(report.upload_date).toLocaleDateString("en-IN", {
+        day: "numeric", month: "long", year: "numeric",
+    });
+    doc.text(`Report Type:  ${report.report_type}`, margin, y);
+    y += 6;
+    doc.text(`Upload Date:  ${uploadDate}`, margin, y);
+    y += 6;
+    doc.text(`Original File:  ${report.filename}`, margin, y);
+    y += 12;
+
+    // ── Section header ──
+    doc.setDrawColor(229, 231, 235);
+    doc.setLineWidth(0.3);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 10;
+
+    doc.setFontSize(15);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(30, 58, 138);
+    doc.text("AI Report Summary", margin, y);
+    y += 10;
+
+    // ── Summary content ──
+    if (report.summary) {
+        const lines = report.summary.split("\n");
+        doc.setFontSize(10);
+
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) {
+                y += 4;
+                continue;
+            }
+
+            // Markdown headings — clean text before rendering
+            if (trimmed.startsWith("### ")) {
+                checkPageBreak(12);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(55, 65, 81);
+                doc.text(cleanText(trimmed.replace(/^###\s*/, "")), margin, y);
+                y += 7;
+                doc.setFontSize(10);
+                continue;
+            }
+            if (trimmed.startsWith("## ")) {
+                checkPageBreak(14);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(12);
+                doc.setTextColor(30, 58, 138);
+                doc.text(cleanText(trimmed.replace(/^##\s*/, "")), margin, y);
+                y += 8;
+                doc.setFontSize(10);
+                continue;
+            }
+            if (trimmed.startsWith("# ")) {
+                checkPageBreak(16);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(14);
+                doc.setTextColor(30, 58, 138);
+                doc.text(cleanText(trimmed.replace(/^#\s*/, "")), margin, y);
+                y += 9;
+                doc.setFontSize(10);
+                continue;
+            }
+
+            // Bullet points — detect before stripping markdown
+            let text = trimmed;
+            const isBullet = /^[-*•]\s/.test(text);
+            if (isBullet) {
+                text = text.replace(/^[-*•]\s*/, "");
+            }
+
+            // Check if the line contains bold segments
+            const hasBold = /\*\*(.*?)\*\*/.test(text);
+
+            // Clean emoji FIRST, then strip markdown bold markers
+            text = cleanText(text).replace(/\*\*(.*?)\*\*/g, "$1");
+
+            const xOffset = isBullet ? margin + 6 : margin;
+            const wrapWidth = isBullet ? contentWidth - 6 : contentWidth;
+
+            if (hasBold) {
+                // Render the whole line — split into bold/normal segments
+                // For simplicity, detect if line STARTS with bold to set font
+                const startsWithBold = trimmed.replace(/^[-*•]\s*/, "").startsWith("**");
+                doc.setFont("helvetica", startsWithBold ? "bold" : "normal");
+            } else {
+                doc.setFont("helvetica", "normal");
+            }
+            doc.setTextColor(55, 65, 81);
+
+            const wrap = doc.splitTextToSize(text, wrapWidth);
+
+            for (let i = 0; i < wrap.length; i++) {
+                checkPageBreak(6);
+                if (i === 0 && isBullet) {
+                    doc.text("•", margin + 1, y);
+                }
+                doc.text(wrap[i], xOffset, y);
+                y += 5.5;
+            }
+            y += 1;
+        }
+    } else {
+        doc.setFont("helvetica", "italic");
+        doc.setTextColor(150, 150, 150);
+        doc.text("No AI summary available for this report.", margin, y);
+    }
+
+    // ── Footer ──
+    const pageCount = doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(180, 180, 180);
+        doc.text(
+           `Generated by MediLens-360  |  Page ${i} of ${pageCount}`,
+            pageWidth / 2, doc.internal.pageSize.getHeight() - 10,
+            { align: "center" }
+        );
+    }
+
+    // ── Download ──
+    const safeName = report.report_name.replace(/[^a-zA-Z0-9]/g, "_");
+    doc.save(`${safeName}_Summary.pdf`);
+}
 
 // ─── Sub-component: Report Analysis Panel ────────────────────────────────────
 
@@ -46,11 +234,11 @@ function ReportAnalysisPanel({ report }: { report: MedicalReport | null }) {
 
     // Determine report type badge color
     const typeColor = report.report_type.toLowerCase().includes("blood")
-        ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+        ? "bg-red-100 text-red-700"
         : report.report_type.toLowerCase().includes("mri")
-            ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+            ? "bg-blue-100 text-blue-700"
             : report.report_type.toLowerCase().includes("ct")
-                ? "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300"
+                ? "bg-purple-100 text-purple-700"
                 : "bg-secondary text-secondary-foreground";
 
     return (
@@ -79,9 +267,18 @@ function ReportAnalysisPanel({ report }: { report: MedicalReport | null }) {
                 >
                     <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent shadow-lg">
                         <CardHeader className="pb-3">
-                            <CardTitle className="text-primary flex items-center gap-2 text-base">
-                                <AlertTriangle className="h-4 w-4" /> AI Report Summary
-                            </CardTitle>
+                            <div className="flex items-center justify-between">
+                                <CardTitle className="text-primary flex items-center gap-2 text-base">
+                                    <AlertTriangle className="h-4 w-4" /> AI Report Summary
+                                </CardTitle>
+                                <button
+                                    onClick={() => generateSummaryPDF(report)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                                    title="Download AI Summary as PDF"
+                                >
+                                    <Download className="h-3.5 w-3.5" /> Download PDF
+                                </button>
+                            </div>
                             <CardDescription>Key findings and abnormalities</CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -119,9 +316,9 @@ function ReportAnalysisPanel({ report }: { report: MedicalReport | null }) {
                                             href={`${API}${report.file_path}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors"
                                         >
-                                            <Download className="h-4 w-4" /> Open PDF
+                                            <Eye className="h-4 w-4" /> View Original
                                         </a>
                                     </div>
                                 </div>
@@ -525,7 +722,7 @@ export default function MedicalReportsPage() {
                                                         {report.file_path ? (
                                                             report.file_type === "pdf" ? (
                                                                 <div className="relative group">
-                                                                    <div className="h-14 w-14 bg-red-50 dark:bg-red-900/20 rounded-lg flex items-center justify-center border border-red-200 dark:border-red-800">
+                                                                    <div className="h-14 w-14 bg-red-50 rounded-lg flex items-center justify-center border border-red-200">
                                                                         <FileText className="h-7 w-7 text-red-500" />
                                                                     </div>
                                                                     <button
@@ -584,11 +781,11 @@ export default function MedicalReportsPage() {
                                                             <span className={cn(
                                                                 "text-[10px] px-2 py-0.5 rounded-full font-medium",
                                                                 report.report_type.toLowerCase().includes("blood")
-                                                                    ? "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-300"
+                                                                    ? "bg-red-100 text-red-600"
                                                                     : report.report_type.toLowerCase().includes("mri")
-                                                                        ? "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300"
+                                                                        ? "bg-blue-100 text-blue-600"
                                                                         : report.report_type.toLowerCase().includes("ct")
-                                                                            ? "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-300"
+                                                                            ? "bg-purple-100 text-purple-600"
                                                                             : "bg-secondary text-secondary-foreground"
                                                             )}>
                                                                 {report.report_type}

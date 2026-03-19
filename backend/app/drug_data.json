@@ -1,0 +1,49 @@
+{
+    "ALLERGY_DRUG_MAP": {
+        "penicillin":       ["amoxicillin", "ampicillin", "penicillin", "augmentin", "clavulanate", "co-amoxiclav", "piperacillin", "flucloxacillin"],
+        "amoxicillin":      ["amoxicillin", "augmentin", "co-amoxiclav", "ampicillin", "clavulanate", "penicillin"],
+        "augmentin":        ["augmentin", "amoxicillin", "co-amoxiclav", "clavulanate"],
+        "ampicillin":       ["ampicillin", "amoxicillin", "augmentin", "penicillin"],
+        "cephalosporin":    ["cephalexin", "cefuroxime", "cefidinir", "ceftriaxone", "cefixime", "cefpodoxime"],
+        "sulfa":            ["sulfamethoxazole", "trimethoprim", "bactrim", "septra", "sulfadiazine"],
+        "sulfa drugs":      ["sulfamethoxazole", "trimethoprim", "bactrim", "septra", "sulfadiazine"],
+        "sulfamethoxazole": ["sulfamethoxazole", "bactrim", "septra"],
+        "aspirin":          ["aspirin", "acetylsalicylic acid", "disprin", "ecosprin"],
+        "ibuprofen":        ["ibuprofen", "advil", "motrin", "brufen", "nurofen"],
+        "naproxen":         ["naproxen", "naprosyn", "aleve"],
+        "diclofenac":       ["diclofenac", "voltaren", "voveran"],
+        "codeine":          ["codeine", "co-codamol", "tylenol 3"],
+        "morphine":         ["morphine", "ms contin", "oramorph"],
+        "tetracycline":     ["tetracycline", "doxycycline", "minocycline"],
+        "doxycycline":      ["doxycycline", "tetracycline", "minocycline"],
+        "erythromycin":     ["erythromycin", "azithromycin", "clarithromycin"],
+        "azithromycin":     ["azithromycin", "erythromycin", "clarithromycin"],
+        "ciprofloxacin":    ["ciprofloxacin", "levofloxacin", "moxifloxacin", "ofloxacin"],
+        "statins":          ["atorvastatin", "rosuvastatin", "simvastatin", "lovastatin"],
+        "metronidazole":    ["metronidazole", "flagyl", "tinidazole"]
+    },
+
+    "BLOOD_SUGAR_AFFECTING_DRUGS": {
+        "increase_sugar": ["prednisone", "prednisolone", "dexamethasone", "metformin", "hydrocortisone"],
+        "decrease_sugar": ["insulin", "glipizide", "glyburide", "metformin", "glimepiride"]
+    },
+
+    "CONDITION_DRUG_WARNINGS": {
+        "diabetes": {
+            "warning_drugs": ["prednisone", "prednisolone", "dexamethasone"],
+            "message": "This medicine may affect blood sugar levels. Monitor glucose closely."
+        },
+        "hypertension": {
+            "warning_drugs": ["ibuprofen", "naproxen", "aspirin", "pseudoephedrine", "phenylephrine"],
+            "message": "This medicine may increase blood pressure. Use with caution."
+        },
+        "kidney disease": {
+            "warning_drugs": ["ibuprofen", "naproxen", "aspirin", "metformin", "lisinopril"],
+            "message": "This medicine requires kidney function monitoring."
+        },
+        "heart disease": {
+            "warning_drugs": ["ibuprofen", "naproxen", "pseudoephedrine"],
+            "message": "This medicine may affect heart function. Consult your doctor."
+        }
+    }
+}

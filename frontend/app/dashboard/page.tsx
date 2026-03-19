@@ -449,19 +449,19 @@ function AnalysisPanel({ analysis, prescriptionName, profile }: AnalysisPanelPro
                 <Card className={cn(
                     "border shadow-sm",
                     safetyStatus.color === "red"
-                        ? "border-red-300 dark:border-red-800 bg-gradient-to-br from-red-50 to-transparent dark:from-red-900/10"
+                        ? "border-red-300 bg-gradient-to-br from-red-50 to-transparent"
                         : safetyStatus.color === "amber"
-                            ? "border-amber-200 dark:border-amber-800 bg-gradient-to-br from-amber-50 to-transparent dark:from-amber-900/10"
-                            : "border-emerald-200 dark:border-emerald-800 bg-gradient-to-br from-emerald-50 to-transparent dark:from-emerald-900/10"
+                            ? "border-amber-200 bg-gradient-to-br from-amber-50 to-transparent"
+                            : "border-emerald-200 bg-gradient-to-br from-emerald-50 to-transparent"
                 )}>
                     <CardHeader className="pb-3">
                         <CardTitle className={cn(
                             "flex items-center gap-2 text-base",
                             safetyStatus.color === "red"
-                                ? "text-red-700 dark:text-red-400"
+                                ? "text-red-700"
                                 : safetyStatus.color === "amber"
-                                    ? "text-amber-700 dark:text-amber-400"
-                                    : "text-emerald-700 dark:text-emerald-400"
+                                    ? "text-amber-700"
+                                    : "text-emerald-700"
                         )}>
                             <ShieldAlert className="h-4 w-4" /> Medication Safety Assessment
                         </CardTitle>
@@ -470,18 +470,18 @@ function AnalysisPanel({ analysis, prescriptionName, profile }: AnalysisPanelPro
                         <div className={cn(
                             "flex items-start gap-3 p-3 rounded-xl border",
                             safetyStatus.color === "red"
-                                ? "bg-red-100/60 dark:bg-red-900/20 border-red-200 dark:border-red-800"
+                                ? "bg-red-100/60 border-red-200"
                                 : safetyStatus.color === "amber"
-                                    ? "bg-amber-100/60 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800"
-                                    : "bg-emerald-100/60 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800"
+                                    ? "bg-amber-100/60 border-amber-200"
+                                    : "bg-emerald-100/60 border-emerald-200"
                         )}>
                             <div className={cn(
                                 "p-2 rounded-full shrink-0",
                                 safetyStatus.color === "red"
-                                    ? "bg-red-200 dark:bg-red-900/40 text-red-600 dark:text-red-400"
+                                    ? "bg-red-200 text-red-600"
                                     : safetyStatus.color === "amber"
-                                        ? "bg-amber-200 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400"
-                                        : "bg-emerald-200 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
+                                        ? "bg-amber-200 text-amber-600"
+                                        : "bg-emerald-200 text-emerald-600"
                             )}>
                                 {hasAnyAlert ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                             </div>
@@ -489,20 +489,20 @@ function AnalysisPanel({ analysis, prescriptionName, profile }: AnalysisPanelPro
                                 <p className={cn(
                                     "font-semibold text-sm",
                                     safetyStatus.color === "red"
-                                        ? "text-red-900 dark:text-red-300"
+                                        ? "text-red-900"
                                         : safetyStatus.color === "amber"
-                                            ? "text-amber-900 dark:text-amber-300"
-                                            : "text-emerald-900 dark:text-emerald-300"
+                                            ? "text-amber-900"
+                                            : "text-emerald-900"
                                 )}>
                                     {safetyStatus.label}
                                 </p>
                                 <p className={cn(
                                     "text-sm leading-relaxed",
                                     safetyStatus.color === "red"
-                                        ? "text-red-800/80 dark:text-red-200/80"
+                                        ? "text-red-800/80"
                                         : safetyStatus.color === "amber"
-                                            ? "text-amber-800/80 dark:text-amber-200/80"
-                                            : "text-emerald-800/80 dark:text-emerald-200/80"
+                                            ? "text-amber-800/80"
+                                            : "text-emerald-800/80"
                                 )}>
                                     {safetySummary}
                                 </p>
@@ -531,8 +531,8 @@ function AnalysisPanel({ analysis, prescriptionName, profile }: AnalysisPanelPro
                                         alert.severity === "high"
                                             ? "bg-destructive/10 border-destructive/30 text-destructive"
                                             : alert.severity === "medium"
-                                                ? "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200"
-                                                : "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200"
+                                                ? "bg-amber-50 border-amber-200 text-amber-800"
+                                                : "bg-blue-50 border-blue-200 text-blue-800"
                                     )}
                                 >
                                     <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
