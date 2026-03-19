@@ -53,7 +53,7 @@ export function Sidebar() {
                                     "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
                                     isActive
                                         ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                                        : "text-muted-foreground hover:bg-secondary hover:text-foreground hover:translate-x-0.5"
                                 )}
                             >
                                 <item.icon className={cn("h-5 w-5", isActive ? "text-primary-foreground" : "text-muted-foreground")} />

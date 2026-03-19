@@ -110,7 +110,7 @@ export default function SettingsPage() {
 
             <div className="grid gap-6 md:grid-cols-2">
                 {/* Basic Info */}
-                <Card>
+                <Card className="card-accent">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <User className="h-5 w-5 text-primary" />
@@ -142,7 +142,7 @@ export default function SettingsPage() {
                 </Card>
 
                 {/* Allergies */}
-                <Card className="border-destructive/30">
+                <Card className="border-destructive/30 card-accent">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-destructive">
                             <AlertTriangle className="h-5 w-5" />
@@ -197,7 +197,7 @@ export default function SettingsPage() {
                 </Card>
 
                 {/* Medical Conditions */}
-                <Card className="md:col-span-2">
+                <Card className="md:col-span-2 card-accent">
                     <CardHeader>
                         <CardTitle>Existing Medical Conditions</CardTitle>
                         <CardDescription>

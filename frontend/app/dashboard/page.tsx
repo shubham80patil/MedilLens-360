@@ -742,7 +742,7 @@ export default function DashboardPage() {
                 <div className="flex flex-col gap-5 w-full lg:w-2/5 shrink-0">
 
                     {/* Patient Profile Card */}
-                    <Card className="h-fit">
+                    <Card className="h-fit card-accent">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <User className="h-5 w-5 text-primary" />
@@ -805,7 +805,7 @@ export default function DashboardPage() {
                     </Card>
 
                     {/* Recent Prescriptions Card */}
-                    <Card className="h-fit">
+                    <Card className="h-fit card-accent">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <FileText className="h-5 w-5 text-primary" />
@@ -917,7 +917,7 @@ export default function DashboardPage() {
 
                 {/* RIGHT COLUMN: Prescription Analysis Details */}
                 <div className="w-full lg:flex-1 min-w-0">
-                    <Card className="h-fit">
+                    <Card className="h-fit card-accent">
                         <CardHeader>
                             <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">

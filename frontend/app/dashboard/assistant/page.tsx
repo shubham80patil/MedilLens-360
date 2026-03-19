@@ -7,6 +7,7 @@ import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { getAuthHeaders } from "@/lib/auth";
 import { API } from "@/lib/api";
+import ReactMarkdown from "react-markdown";
 
 // Types matching backend
 type Message = {
@@ -162,7 +163,7 @@ export default function AssistantPage() {
     };
 
     return (
-        <div className="flex h-[calc(100vh-8rem)] flex-col gap-4">
+        <div className="flex h-[calc(100vh-5rem)] flex-col gap-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Medical Assistant</h1>
@@ -177,7 +178,7 @@ export default function AssistantPage() {
                 )}
             </div>
 
-            <Card className="flex-1 flex flex-col overflow-hidden border-primary/20 shadow-lg bg-background/50 backdrop-blur-sm">
+            <Card className="flex-1 flex flex-col overflow-hidden border-primary/20 shadow-lg bg-background/50 backdrop-blur-sm card-accent">
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                     {messages.map((msg) => (
                         <div
@@ -197,13 +198,17 @@ export default function AssistantPage() {
                             </div>
                             <div
                                 className={cn(
-                                    "rounded-lg px-4 py-2 text-sm shadow-sm whitespace-pre-wrap", /* added whitespace-pre-wrap for markdown newlines */
+                                    "rounded-lg px-4 py-2 text-sm shadow-sm",
                                     msg.role === "user"
-                                        ? "bg-primary text-primary-foreground"
-                                        : "bg-card border"
+                                        ? "bg-primary text-primary-foreground whitespace-pre-wrap"
+                                        : "bg-card border markdown-body"
                                 )}
                             >
-                                {msg.content}
+                                {msg.role === "assistant" ? (
+                                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                                ) : (
+                                    msg.content
+                                )}
                             </div>
                         </div>
                     ))}

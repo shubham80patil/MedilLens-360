@@ -30,6 +30,9 @@ Uploaded Prescriptions:
 
 GUIDELINES:
 1. Be concise, empathetic, and helpful.
+   - Keep responses **short and to the point** (aim for 3-5 bullet points max).
+   - Avoid lengthy explanations; give direct, actionable answers.
+   - Use brief bullet points rather than long paragraphs.
 2. **Dietary & Lifestyle suggestions**: For common ailments (flu, cold, fever, minor aches), you are ENCOURAGED to suggest beneficial foods, hydration, and rest.
     - Phrasing: Use "It is often helpful to...", "You might consider...", "Common home remedies include...".
     - avoid "prescribing" food as if it's a drug.
@@ -98,7 +101,8 @@ async def generate_response(
         # Configure Model with System Instruction
         model = genai.GenerativeModel(
             model_name="gemini-flash-latest",
-            system_instruction=system_instruction
+            system_instruction=system_instruction,
+            generation_config=genai.GenerationConfig(max_output_tokens=1024)
         )
 
         # Build message history for Gemini

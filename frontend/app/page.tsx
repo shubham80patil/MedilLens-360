@@ -3,8 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Bot, FileText, ShieldCheck, X, Eye, EyeOff, AlertTriangle } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, ShieldCheck, X, Eye, EyeOff, AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -69,104 +68,29 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20 font-sans">
-      {/* Navbar */}
-      <nav className="border-b bg-background/80 backdrop-blur-xl sticky top-0 z-50">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
-              <ShieldCheck className="text-primary-foreground h-5 w-5" />
-            </div>
-            <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-              MediLens-360
-            </span>
-          </div>
-          <div className="hidden md:flex gap-8 text-sm font-medium text-muted-foreground">
-            <Link href="#features" className="hover:text-primary transition-colors">Features</Link>
-            <Link href="#how-it-works" className="hover:text-primary transition-colors">How it works</Link>
-          </div>
-          <div className="flex gap-3">
-            <Button variant="outline" className="rounded-full px-6" onClick={() => openModal("login")}>
-              LOGIN
-            </Button>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <main className="container mx-auto px-6 pt-24 pb-32">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div className="inline-block px-4 py-1.5 rounded-full bg-secondary text-primary text-sm font-medium mb-6">
-              ✨ Reimagining Medicine Safety
-            </div>
-            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-foreground leading-tight">
-              Intelligent Prescription <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
-                Analysis &amp; Safety
-              </span>
-            </h1>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed"
-          >
-            Your AI-powered health companion. Digitize prescriptions, verify medicine safety, and get personalized health advice instantly with our advanced RAG assistant.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center pt-8"
-          >
-            <Button
-              size="lg"
-              className="h-14 px-8 text-lg rounded-full shadow-xl shadow-primary/25 hover:shadow-primary/40 transition-all hover:scale-105"
-              onClick={() => openModal("register")}
-            >
-              Register <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-14 px-8 text-lg rounded-full"
-              onClick={() => openModal("login")}
-            >
-              Login
-            </Button>
-          </motion.div>
-        </div>
-
-        {/* Feature Cards */}
-        <div id="features" className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-32">
-          <FeatureCard
-            icon={<FileText className="h-7 w-7 text-primary" />}
-            title="Smart Digitization"
-            description="Upload handwritten prescriptions and convert them into clear, digital schedules using advanced OCR."
-            delay={0.6}
-          />
-          <FeatureCard
-            icon={<ShieldCheck className="h-7 w-7 text-primary" />}
-            title="Safety Verification"
-            description="Verify medicine brands, check ingredients, and get instant safety alerts for allergies and interactions."
-            delay={0.7}
-          />
-          <FeatureCard
-            icon={<Bot className="h-7 w-7 text-primary" />}
-            title="AI Health Assistant"
-            description="Ask questions about your medicines, side effects, and diet interactions with our context-aware RAG chatbot."
-            delay={0.8}
-          />
-        </div>
-      </main>
+    <div
+      className="min-h-screen w-full bg-cover bg-center bg-no-repeat relative font-sans"
+      style={{ backgroundImage: "url('/assets/Gemini_Generated_Image_2.png')" }}
+    >
+      {/* Centered actions over the background image */}
+      <div className="absolute inset-x-0 top-[51%] md:top-[59%] flex justify-center items-center gap-4 px-4 z-20">
+        <Button
+          size="lg"
+          className="h-12 md:h-14 px-8 text-base md:text-lg rounded-full shadow-lg transition-all hover:scale-105 text-white"
+          onClick={() => openModal("register")}
+          style={{ backgroundColor: "rgb(3, 78, 108)" }}
+        >
+          Register <ArrowRight className="ml-2 h-5 w-5" />
+        </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          className="h-12 md:h-14 px-8 text-base md:text-lg rounded-full bg-transparent border-slate-800 text-slate-900 hover:bg-black/5"
+          onClick={() => openModal("login")}
+        >
+          Login
+        </Button>
+      </div>
 
       {/* Auth Modal */}
       <AnimatePresence>
@@ -287,25 +211,3 @@ export default function Home() {
   );
 }
 
-function FeatureCard({ icon, title, description, delay }: { icon: React.ReactNode; title: string; description: string; delay: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-      whileHover={{ y: -5 }}
-    >
-      <Card className="h-full border-muted/40 shadow-lg shadow-slate-200/50 dark:shadow-none bg-card/50 backdrop-blur-sm">
-        <CardHeader>
-          <div className="h-12 w-12 rounded-xl bg-secondary/80 flex items-center justify-center mb-4">
-            {icon}
-          </div>
-          <CardTitle className="text-xl">{title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <CardDescription className="text-base leading-relaxed">{description}</CardDescription>
-        </CardContent>
-      </Card>
-    </motion.div>
-  );
-}

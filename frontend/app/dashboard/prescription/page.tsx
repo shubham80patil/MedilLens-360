@@ -214,7 +214,7 @@ export default function PrescriptionPage() {
 
             <div className="grid gap-8 lg:grid-cols-2">
                 {/* Upload Section */}
-                <Card className="h-fit border-muted/50 shadow-md">
+                <Card className="h-fit border-muted/50 shadow-md card-accent">
                     <CardHeader>
                         <CardTitle>Upload Image</CardTitle>
                         <CardDescription>Supported formats: JPEG, PNG</CardDescription>
