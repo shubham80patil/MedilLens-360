@@ -49,3 +49,17 @@ class Prescription(SQLModel, table=True):
     raw_text: Optional[str] = None
     image_path: Optional[str] = None
     risk_data: Optional[str] = Field(default=None)  # JSON string – persisted analysis results
+
+
+class MedicalReport(SQLModel, table=True):
+    """Stores uploaded medical report data, linked to a User."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: Optional[int] = Field(default=None, foreign_key="user.id")
+    report_name: str  # e.g. "Report 1", "Report 2"
+    report_type: str = Field(default="Other")  # Blood Test / MRI Report / CT Scan Report / Other
+    filename: str  # Original upload filename
+    file_path: Optional[str] = None  # Server path to stored file
+    file_type: str = Field(default="image")  # "image" or "pdf"
+    extracted_text: Optional[str] = None  # OCR/extracted text
+    summary: Optional[str] = None  # AI-generated findings summary
+    upload_date: datetime = Field(default_factory=datetime.utcnow)

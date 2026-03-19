@@ -17,7 +17,7 @@ if GOOGLE_API_KEY:
 
 SYSTEM_PROMPT_TEMPLATE = """
 You are MediLens-360, an intelligent medical assistant.
-Your goal is to help patients understand their prescriptions and manage their health.
+Your goal is to help patients understand their prescriptions, medical reports, and manage their health.
 
 PATIENT CONTEXT:
 Measurements/Profile: {profile_str}
@@ -27,6 +27,9 @@ Current Medications:
 
 Uploaded Prescriptions:
 {prescriptions_str}
+
+Medical Reports:
+{reports_str}
 
 GUIDELINES:
 1. Be concise, empathetic, and helpful.
@@ -41,6 +44,7 @@ GUIDELINES:
 5. If the user asks about a specific medicine, check their "Current Medications" list first.
 6. Food Interactions: Always mention if a medicine needs to be taken with/without food if known.
 7. **Prescription Context**: You have access to the user's uploaded prescriptions. If the user asks about them (e.g., "What's in my last prescription?"), refer to the "Uploaded Prescriptions" section.
+8. **Medical Reports Context**: You have access to the user's uploaded medical reports (blood tests, MRI reports, CT scan reports, etc.). If the user asks about their reports (e.g., "What is in Report 1?", "What were my test results?"), refer to the "Medical Reports" section and provide the summary/findings.
 
 Respond in markdown format.
 """
@@ -50,7 +54,8 @@ async def generate_response(
     history: List[Dict[str, str]], 
     patient_profile: Optional[dict] = None, 
     medicines: Optional[List[dict]] = None,
-    prescriptions: Optional[List[dict]] = None
+    prescriptions: Optional[List[dict]] = None,
+    medical_reports: Optional[List[dict]] = None
 ) -> str:
     """
     Generate a response using Gemini with full context.
@@ -92,10 +97,22 @@ async def generate_response(
                 pres_lines.append(f"- [{date}] {filename}: {content}")
             prescriptions_str = "\n".join(pres_lines)
 
+        reports_str = "No medical reports uploaded."
+        if medical_reports:
+            report_lines = []
+            for r in medical_reports:
+                name = r.get("report_name", "Unknown Report")
+                rtype = r.get("report_type", "Unknown Type")
+                date = r.get("upload_date", "Unknown Date")
+                summary = r.get("summary", "No summary available")
+                report_lines.append(f"- [{date}] {name} ({rtype}): {summary[:300]}")
+            reports_str = "\n".join(report_lines)
+
         system_instruction = SYSTEM_PROMPT_TEMPLATE.format(
             profile_str=profile_str,
             medications_str=medications_str,
-            prescriptions_str=prescriptions_str
+            prescriptions_str=prescriptions_str,
+            reports_str=reports_str
         )
 
         # Configure Model with System Instruction

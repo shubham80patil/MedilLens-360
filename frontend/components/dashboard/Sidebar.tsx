@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Bot, FileText, Home, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { Bot, ClipboardList, FileText, Home, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const sidebarItems = [
@@ -16,6 +16,11 @@ const sidebarItems = [
         title: "Prescription Analysis",
         href: "/dashboard/prescription",
         icon: FileText,
+    },
+    {
+        title: "Medical Reports",
+        href: "/dashboard/reports",
+        icon: ClipboardList,
     },
     {
         title: "Medical Assistant",

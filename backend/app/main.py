@@ -18,8 +18,9 @@ from passlib.context import CryptContext
 from app.ocr_engine import extract_text_from_image, parse_prescription_text
 from app.risk_analysis import analyze_risks, generate_schedule
 from app.rag_engine import generate_response
+from app.report_analyzer import extract_text_from_pdf, extract_text_from_report_image, analyze_medical_report
 from app.database import create_db_and_tables, get_session
-from app.models import ChatSession, ChatMessage, UserProfile, Prescription, User
+from app.models import ChatSession, ChatMessage, UserProfile, Prescription, User, MedicalReport
 
 # ─── Auth Config ─────────────────────────────────────────────────────────────
 SECRET_KEY = os.getenv("SECRET_KEY", "medilens-360-super-secret-jwt-key-change-in-prod")
@@ -404,6 +405,191 @@ async def generate_schedule_endpoint(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+# ─── Medical Reports ──────────────────────────────────────────────────────────
+
+@app.post("/reports/upload")
+async def upload_report(
+    file: UploadFile = File(...),
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Upload a medical report (PDF/JPG/PNG), extract text, analyze, and store."""
+    allowed_types = ["image/jpeg", "image/png", "image/jpg", "application/pdf"]
+    if file.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="File must be PDF, JPG, or PNG")
+
+    try:
+        # Read file bytes
+        contents = await file.read()
+
+        # Save file to disk
+        unique_filename = f"{uuid.uuid4()}_{file.filename}"
+        file_path = os.path.join("uploads", unique_filename)
+        with open(file_path, "wb") as buffer:
+            buffer.write(contents)
+
+        # Determine file type
+        is_pdf = file.content_type == "application/pdf"
+        file_type = "pdf" if is_pdf else "image"
+
+        # Extract text
+        if is_pdf:
+            extracted_text = extract_text_from_pdf(contents)
+            # If PyPDF2 extraction is poor, try Gemini as fallback
+            if not extracted_text or len(extracted_text.strip()) < 20:
+                extracted_text = extract_text_from_report_image(contents)
+        else:
+            extracted_text = extract_text_from_report_image(contents)
+
+        # AI analysis
+        analysis = analyze_medical_report(extracted_text)
+
+        # Auto-name: count existing reports for this user
+        existing_count = len(session.exec(
+            select(MedicalReport).where(MedicalReport.user_id == current_user.id)
+        ).all())
+        report_name = f"Report {existing_count + 1}"
+
+        # Create DB entry
+        report = MedicalReport(
+            user_id=current_user.id,
+            report_name=report_name,
+            report_type=analysis.get("report_type", "Other"),
+            filename=file.filename,
+            file_path=f"/uploads/{unique_filename}",
+            file_type=file_type,
+            extracted_text=extracted_text,
+            summary=analysis.get("summary", ""),
+        )
+        session.add(report)
+        session.commit()
+        session.refresh(report)
+
+        return {
+            "id": report.id,
+            "report_name": report.report_name,
+            "report_type": report.report_type,
+            "filename": report.filename,
+            "file_path": report.file_path,
+            "file_type": report.file_type,
+            "extracted_text": report.extracted_text,
+            "summary": report.summary,
+            "upload_date": report.upload_date,
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/reports")
+def get_reports(
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Get all medical reports for the logged-in user."""
+    reports = session.exec(
+        select(MedicalReport)
+        .where(MedicalReport.user_id == current_user.id)
+        .order_by(MedicalReport.upload_date.desc())
+    ).all()
+
+    return [
+        {
+            "id": r.id,
+            "report_name": r.report_name,
+            "report_type": r.report_type,
+            "filename": r.filename,
+            "file_path": r.file_path,
+            "file_type": r.file_type,
+            "summary": r.summary,
+            "upload_date": r.upload_date,
+        }
+        for r in reports
+    ]
+
+
+@app.get("/reports/{report_id}")
+def get_report(
+    report_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Get a single medical report with full details."""
+    report = session.get(MedicalReport, report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+    if report.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    return {
+        "id": report.id,
+        "report_name": report.report_name,
+        "report_type": report.report_type,
+        "filename": report.filename,
+        "file_path": report.file_path,
+        "file_type": report.file_type,
+        "extracted_text": report.extracted_text,
+        "summary": report.summary,
+        "upload_date": report.upload_date,
+    }
+
+
+@app.delete("/reports/{report_id}")
+def delete_report(
+    report_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete an entire medical report and its file."""
+    report = session.get(MedicalReport, report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+    if report.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    # Delete file from disk
+    if report.file_path:
+        relative_path = report.file_path.lstrip("/")
+        if os.path.exists(relative_path):
+            try:
+                os.remove(relative_path)
+            except Exception as e:
+                print(f"Error deleting file {relative_path}: {e}")
+
+    session.delete(report)
+    session.commit()
+    return {"message": "Report deleted successfully"}
+
+
+@app.delete("/reports/{report_id}/file")
+def delete_report_file(
+    report_id: int,
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete just the file from a report (keeps the report entry with text/summary)."""
+    report = session.get(MedicalReport, report_id)
+    if not report:
+        raise HTTPException(status_code=404, detail="Report not found")
+    if report.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    if report.file_path:
+        relative_path = report.file_path.lstrip("/")
+        if os.path.exists(relative_path):
+            try:
+                os.remove(relative_path)
+            except Exception as e:
+                print(f"Error deleting file {relative_path}: {e}")
+
+    report.file_path = None
+    session.add(report)
+    session.commit()
+    return {"message": "File deleted successfully"}
+
+
 # ─── Chat ─────────────────────────────────────────────────────────────────────
 class ChatMessageGeneric(BaseModel):
     role: str
@@ -461,12 +647,30 @@ async def chat_endpoint(
             for p in prescriptions
         ]
 
+        # Fetch medical reports for context
+        medical_reports = session.exec(
+            select(MedicalReport)
+            .where(MedicalReport.user_id == current_user.id)
+            .order_by(MedicalReport.upload_date.desc())
+        ).all()
+        reports_dicts = [
+            {
+                "report_name": r.report_name,
+                "report_type": r.report_type,
+                "upload_date": r.upload_date.strftime("%Y-%m-%d"),
+                "summary": r.summary or "",
+                "extracted_text": (r.extracted_text or "")[:500],  # Truncate for context window
+            }
+            for r in medical_reports
+        ]
+
         response_text = await generate_response(
             message=request.message,
             history=history_dicts,
             patient_profile=profile_dict,
             medicines=medicines_dicts,
             prescriptions=prescriptions_dicts,
+            medical_reports=reports_dicts,
         )
 
         bot_msg = ChatMessage(session_id=chat_session.id, role="assistant", content=response_text)
