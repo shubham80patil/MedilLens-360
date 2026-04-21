@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -23,7 +24,33 @@
   --radius-lg: var(--radius);
 }
 
+/* Force light mode even when OS prefers dark */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light !important;
+    --background: #f8fafc;
+    --foreground: #1e293b;
+    --primary: #034e6c;
+    --primary-foreground: #ffffff;
+    --secondary: #e8f4f8;
+    --secondary-foreground: #034e6c;
+    --card: #ffffff;
+    --card-foreground: #1e293b;
+    --muted: #f1f5f9;
+    --muted-foreground: #475569;
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
+    --border: #e2e8f0;
+    --input: #e2e8f0;
+    --ring: #034e6c;
+    --accent: #f1f5f9;
+    --accent-foreground: #1e293b;
+  }
+}
+
 :root {
+  color-scheme: light;
+
   --background: #f8fafc;
   --foreground: #1e293b;
 

@@ -220,12 +220,12 @@ function generateSummaryPDF(report: MedicalReport) {
 function ReportAnalysisPanel({ report }: { report: MedicalReport | null }) {
     if (!report) {
         return (
-            <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center p-8 border-2 border-dashed border-muted rounded-xl bg-muted/5">
-                <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mb-4 text-muted-foreground/40">
+            <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-center p-8 border-2 border-dashed border-border rounded-xl bg-white shadow-sm">
+                <div className="h-16 w-16 bg-secondary rounded-full flex items-center justify-center mb-4 text-muted-foreground">
                     <ClipboardList className="h-8 w-8" />
                 </div>
-                <h3 className="font-semibold text-base text-muted-foreground">Select a report to view analysis</h3>
-                <p className="text-sm text-muted-foreground/60 mt-1 max-w-xs">
+                <h3 className="font-semibold text-base text-foreground">Select a report to view analysis</h3>
+                <p className="text-sm text-muted-foreground mt-1 max-w-xs">
                     Click any report card on the left to see AI-generated analysis and findings.
                 </p>
             </div>
@@ -698,7 +698,7 @@ export default function MedicalReportsPage() {
                                 <p className="text-xs mt-1">Upload your first medical report above.</p>
                             </div>
                         ) : (
-                            <div className="space-y-2 max-h-[calc(100vh-520px)] overflow-y-auto pr-1">
+                            <div className="space-y-2 max-h-[calc(100vh-340px)] overflow-y-auto pr-1 scroll-smooth">
                                 {reports.map((report) => (
                                     <motion.div
                                         key={report.id}

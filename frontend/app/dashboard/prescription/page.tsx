@@ -523,11 +523,11 @@ export default function PrescriptionPage() {
                             </details>
                         </motion.div>
                     ) : (
-                        <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-muted rounded-xl bg-muted/10">
-                            <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mb-4 text-muted-foreground/50">
+                        <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-border rounded-xl bg-white shadow-sm">
+                            <div className="h-16 w-16 bg-secondary rounded-full flex items-center justify-center mb-4 text-muted-foreground">
                                 <FileText className="h-8 w-8" />
                             </div>
-                            <h3 className="font-medium text-lg">No Analysis Yet</h3>
+                            <h3 className="font-medium text-lg text-foreground">No Analysis Yet</h3>
                             <p className="text-muted-foreground text-sm max-w-xs mt-2">
                                 Upload a prescription image to see extraction results here.
                             </p>

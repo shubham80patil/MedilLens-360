@@ -28,6 +28,7 @@ export default function AssistantPage() {
     const [isListening, setIsListening] = useState(false);
     const [voiceError, setVoiceError] = useState<string | null>(null);
     const recognitionRef = useRef<any>(null);
+    const inputBeforeVoiceRef = useRef<string>("");
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -209,14 +210,8 @@ export default function AssistantPage() {
             for (let i = 0; i < event.results.length; i++) {
                 transcript += event.results[i][0].transcript;
             }
-            setInput((prev) => {
-                // If we had existing text, append with a space
-                const base = prev.trimEnd();
-                if (base && !transcript.startsWith(base)) {
-                    return base + " " + transcript;
-                }
-                return transcript;
-            });
+            const base = inputBeforeVoiceRef.current;
+            setInput(base ? base.trimEnd() + " " + transcript : transcript);
         };
 
         recognition.onerror = (event: any) => {
@@ -247,6 +242,8 @@ export default function AssistantPage() {
         };
 
         try {
+            inputBeforeVoiceRef.current = "";
+            setInput("");
             recognition.start();
         } catch {
             setVoiceError("Could not start voice input. Please try again.");
